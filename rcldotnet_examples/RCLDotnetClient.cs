@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using ROS2;
+using Amr.PathPlanning.RoadNetworkModel;
 
 namespace ConsoleApplication
 {
@@ -13,12 +14,13 @@ namespace ConsoleApplication
 
             var client = node.CreateClient<std_srvs.srv.SetBool, std_srvs.srv.SetBool_Request, std_srvs.srv.SetBool_Response>("test_dotnet_service_name");
 
-            // TODO: (sh) Add WaitForService(timeout) method that observes the node graph.
-            Console.WriteLine("Waiting for service...");
-            while (RCLdotnet.Ok() && !client.ServiceIsReady())
+            var serviceReadyChecks = new Dictionary<string, Func<bool>>
             {
-                Thread.Sleep(500);
-            }
+                ["test_dotnet_service_name"] = client.ServerIsReady,
+            };
+
+            // TODO : _logger and cancellationToken are missing and the reference is missing too
+            NodeHelper.WaitForActions(_logger, serviceReadyChecks, cancellationToken);
 
             var request = new std_srvs.srv.SetBool_Request();
             request.Data = true;
